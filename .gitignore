@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+outputs/*.joblib
+outputs/*.json
+outputs/*.csv
+outputs/*.png
+!outputs/.gitkeep
+.DS_Store
