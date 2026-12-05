@@ -1,96 +1,31 @@
 # Modelo predictivo de retrasos en obras públicas
 
-Repositorio de desarrollo académico para la tesis sobre un modelo de alerta temprana de retrasos en proyectos de construcción pública en Ayacucho.
+## Aplicación web
 
-> **Estado:** prototipo metodológico y computacional. No contiene resultados empíricos ni un modelo entrenado con datos reales. La validez de las predicciones dependerá de la calidad, cantidad y representatividad de los registros históricos.
+La aplicación está preparada para GitHub Pages y se publicará en:
 
-## Objetivo del repositorio
+https://guive3-beep.github.io/modelo-predictivo-obras/
 
-Preparar un flujo reproducible para:
-1. organizar registros históricos por proyecto y periodo;
-2. definir y construir una variable objetivo de retraso futuro;
-3. entrenar modelos de clasificación;
-4. comparar una red neuronal multicapa (MLP) con modelos de referencia;
-5. evaluar el desempeño evitando fuga de información entre proyectos;
-6. generar probabilidades de alerta para nuevos registros.
+### Activar GitHub Pages
 
-## Modelos incluidos
+1. Abre Settings del repositorio.
+2. Entra a Pages.
+3. En Build and deployment, selecciona Deploy from a branch.
+4. Elige la rama main y la carpeta /(root).
+5. Pulsa Save y espera la publicación.
 
-- Regresión logística: referencia interpretable.
-- Random Forest: referencia no lineal basada en árboles.
-- Perceptrón multicapa (MLP): red neuronal artificial con dos capas ocultas configurables.
+La página carga CSV, separa proyectos completos entre entrenamiento y prueba, entrena una red neuronal MLP en el navegador y muestra métricas y predicciones. TensorFlow.js se carga desde un CDN; se necesita internet. Los datos se procesan localmente y el modelo queda en memoria durante la sesión.
 
-La configuración inicial de MLP (16 y 8 neuronas) es un punto de partida experimental, no una arquitectura óptima demostrada. Debe ajustarse mediante validación y justificarse en la tesis.
+## Uso
 
-## Estructura
+Descarga la plantilla, completa los registros históricos reales, carga el CSV y ejecuta el entrenamiento. Se requieren las columnas proyecto_id, periodo_fecha y retraso_futuro. Los predictores deben ser numéricos. retraso_futuro debe estar codificada como 0 o 1.
 
-```
-data/
-  README.md
-  plantilla_registros.csv
-docs/
-  protocolo_validacion.md
-src/
-  train.py
-  predict.py
-outputs/
-  .gitkeep
-requirements.txt
-```
+## Modelo y límites
 
-## Requisitos
+La aplicación web implementa una MLP con capas ocultas de 16 y 8 neuronas, ReLU y salida sigmoide. Los valores faltantes se imputan con medianas del conjunto de entrenamiento y los predictores se estandarizan. La prueba se separa por proyecto; la validación interna durante el entrenamiento divide filas del conjunto de entrenamiento, por lo que las métricas deben interpretarse como exploratorias.
 
-Python 3.10 o superior.
+No se incluyen datos reales ni resultados precalculados. El horizonte de anticipación y la definición documental de retraso futuro deben establecerse en el protocolo de tesis; no se presupone un horizonte de 30 días. La versión web entrena la MLP; regresión logística y Random Forest están disponibles en el flujo Python local. El modelo no se guarda de forma persistente.
 
-```bash
-python -m venv .venv
-# Windows:
-.venv\\Scripts\\activate
-# Linux/macOS:
-source .venv/bin/activate
-pip install -r requirements.txt
-```
+## Flujo Python
 
-## Preparar los datos
-
-Completar `data/plantilla_registros.csv` con observaciones reales. Cada fila representa un proyecto en un periodo. `proyecto_id` debe identificar de forma consistente cada obra.
-
-La variable `retraso_futuro` debe codificarse como:
-- `1`: el proyecto incurre en retraso dentro del horizonte futuro definido en el protocolo;
-- `0`: no incurre en ese evento dentro del horizonte.
-
-**No etiquetar filas usando información que todavía no estaba disponible en la fecha de predicción.** La regla exacta del evento, tolerancia y horizonte debe aprobarse en el plan metodológico antes de construir la base definitiva.
-
-## Entrenar y comparar
-
-```bash
-python src/train.py --data data/plantilla_registros.csv --target retraso_futuro
-```
-
-El script separa grupos por proyecto para que observaciones de un mismo proyecto no queden repartidas entre entrenamiento y prueba. Si los datos no permiten formar conjuntos con ambas clases, se detiene y solicita revisar la base; no inventa resultados.
-
-Los artefactos se guardan en `outputs/`.
-
-## Predecir
-
-Después de entrenar:
-
-```bash
-python src/predict.py --model outputs/modelo_mlp.joblib --input data/nuevo_registro.csv
-```
-
-El CSV de entrada debe contener las mismas variables predictoras que la plantilla, excepto las columnas identificadoras, temporales y la etiqueta objetivo.
-
-## Interpretación académica
-
-Este repositorio implementa una base técnica inicial. Antes de usarlo como resultado de tesis se requiere:
-- adecuar variables y definiciones al plan de tesis aprobado;
-- documentar la fuente y trazabilidad de cada dato;
-- justificar tamaño de muestra y periodo de estudio;
-- definir el retraso y horizonte con criterio técnico/documental;
-- tratar valores faltantes y desbalance de clases;
-- validar temporalmente y, de ser posible, en proyectos o entidades no usados para entrenar;
-- reportar métricas con intervalos o análisis de incertidumbre cuando el tamaño muestral lo permita;
-- no interpretar importancia de variables como causalidad.
-
-Consulta `docs/protocolo_validacion.md`.
+Consulta requirements.txt, src/train.py, src/predict.py y docs/protocolo_validacion.md para el flujo local reproducible.
